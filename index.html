@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morphe Labs Costing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .slider-thumb::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #4F46E5;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #4F46E5;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #4F46E5;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom logo styling to mimic the Morphe Labs shape */
+        .morphe-logo {
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            border-radius: 50%;
+            position: relative;
+            transform: rotate(45deg);
+        }
+        .morphe-logo::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 15px;
+            height: 15px;
+            background-color: #4F46E5;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <nav class="bg-slate-900 shadow-sm border-b border-slate-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 text-white p-2 rounded-lg">
+                    <i class="fa-solid fa-calculator"></i>
+                </div>
+                <h1 class="font-bold text-xl text-white tracking-tight">Morphe Labs <span class="text-indigo-400">Costing</span></h1>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <span class="text-sm font-medium text-slate-400" id="mode-label-internal">Internal</span>
+                
+                <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
+                    <input type="checkbox" name="toggle" id="view-toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer transition-all duration-300 left-0 top-0 border-slate-300"/>
+                    <label for="view-toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-300 cursor-pointer"></label>
+                </div>
+                
+                <span class="text-sm font-medium text-white" id="mode-label-customer">Customer</span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-6xl">
+        
+        <div id="internal-view" class="fade-in">
+            <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Internal Cost Analysis</h2>
+                    <p class="text-slate-500">Configure backend providers and scale your agency model.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-6">
+                    
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-indigo-50 px-6 py-4 border-b border-indigo-100 flex justify-between items-center">
+                            <h3 class="font-semibold text-indigo-900 flex items-center gap-2">
+                                <i class="fa-solid fa-robot"></i> AI Voice Provider
+                            </h3>
+                            <select id="voice-provider-select" class="text-xs bg-white border border-indigo-200 text-indigo-700 rounded px-2 py-1 outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="retell">Retell AI</option>
+                                <option value="bland">Bland AI</option>
+                                <option value="vapi">Vapi.ai</option>
+                            </select>
+                        </div>
+                        <div class="p-6">
+                            <div id="retell-fields" class="provider-section grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 uppercase mb-1">Voice Cost (per min)</label>
+                                    <div class="relative"><span class="absolute left-3 top-2 text-slate-400">$</span>
+                                        <input type="number" step="0.001" id="retell-base" value="0.07" class="pl-7 w-full border border-slate-300 rounded-lg p-2 focus:border-indigo-500 outline-none">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 uppercase mb-1">LLM Cost (per min)</label>
+                                    <div class="relative"><span class="absolute left-3 top-2 text-slate-400">$</span>
+                                        <input type="number" step="0.001" id="retell-llm" value="0.06" class="pl-7 w-full border border-slate-300 rounded-lg p-2 focus:border-indigo-500 outline-none">
+                                    </div>
+                                </div>
+                                <div class="md:col-span-2 pt-2 border-t border-slate-100">
+                                    <p class="text-xs font-semibold text-indigo-600 mb-2">Retell Add-ons</p>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-[10px] text-slate-400 uppercase mb-1">Knowledge Bases (>10)</label>
+                                            <input type="number" id="retell-kb-count" value="0" placeholder="Qty over 10" class="w-full border border-slate-300 rounded-lg p-2 text-sm">
+                                            <p class="text-[10px] text-slate-400 mt-1">$8/mo each after 10</p>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] text-slate-400 uppercase mb-1">KB Usage Minutes</label>
+                                            <input type="number" id="retell-kb-mins" value="0" class="w-full border border-slate-300 rounded-lg p-2 text-sm">
+                                            <p class="text-[10px] text-slate-400 mt-1">$0.005/min</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="bland-fields" class="provider-section hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 uppercase mb-1">All-in Rate (per min)</label>
+                                    <div class="relative"><span class="absolute left-3 top-2 text-slate-400">$</span>
+                                        <input type="number" step="0.001" id="bland-rate" value="0.09" class="pl-7 w-full border border-slate-300 rounded-lg p-2 focus:border-indigo-500 outline-none">
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1">Base rate (Standard/Enterprise)</p>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 uppercase mb-1">Add-ons (Voice Cloning etc)</label>
+                                    <div class="relative"><span class="absolute left-3 top-2 text-slate-400">$</span>
+                                        <input type="number" step="0.01" id="bland-extras" value="0.00" class="pl-7 w-full border border-slate-300 rounded-lg p-2 focus:border-indigo-500 outline-none">
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1">Monthly flat fees</p>
+                                </div>
+                            </div>
+                            <div id="vapi-fields" class="provider-section hidden">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-500 uppercase mb-1">Vapi Platform Fee</label>
+                                        <div class="relative"><span class="absolute left-3 top-2 text-slate-400">$</span>
+                                            <input type="number" step="0.001" id="vapi-platform" value="0.05" class="pl-7 w-full border border-slate-300 rounded-lg p-2 bg-slate-50 text-slate-500" readonly>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-500 uppercase mb-1">STT (Transcription)</label>
+                                        <div class="relative"><span class="absolute left-3 top-2 text-slate-400">$</span>
+                                            <input type="number" step="0.001" id="vapi-stt" value="0.01" class="pl-7 w-full border border-slate-300 rounded-lg p-2 focus:border-indigo-500 outline-none">
+                                        </div>
+                                        <p class="text-[10px] text-slate-400">e.g. Deepgram</p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-500 uppercase mb-1">LLM Cost</label>
+                                        <div class="relative"><span class="absolute left-3 top-2 text-slate-400">$</span>
+                                            <input type="number" step="0.001" id="vapi-llm" value="0.06" class="pl-7 w-full border border-slate-300 rounded-lg p-2 focus:border-indigo-500 outline-none">
+                                        </div>
+                                        <p class="text-[10px] text-slate-400">e.g. GPT-4/Claude</p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-500 uppercase mb-1">TTS (Voice)</label>
+                                        <div class="relative"><span class="absolute left-3 top-2 text-slate-400">$</span>
+                                            <input type="number" step="0.001" id="vapi-tts" value="0.04" class="pl-7 w-full border border-slate-300 rounded-lg p-2 focus:border-indigo-500 outline-none">
+                                        </div>
+                                        <p class="text-[10px] text-slate-400">e.g. 11Labs/PlayHT</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-emerald-50 px-6 py-4 border-b border-emerald-100 flex justify-between items-center">
+                            <h3 class="font-semibold text-emerald-900 flex items-center gap-2">
+                                <i class="fa-solid fa-phone-volume"></i> Telephony & Messaging
+                            </h3>
+                            <select id="telephony-provider-select" class="text-xs bg-white border border-emerald-200 text-emerald-700 rounded px-2 py-1 outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="telnyx">Telnyx</option>
+                                <option value="twilio">Twilio</option>
+                            </select>
+                        </div>
+                        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-4">
+                                <h4 class="text-xs font-bold text-slate-400 uppercase border-b border-slate-100 pb-2">Voice Pricing</h4>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 uppercase mb-1">Voice Minute Rate</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3 top-2 text-slate-400">$</span>
+                                        <input type="number" step="0.001" id="tel-voice-rate" value="0.005" class="pl-7 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 outline-none">
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 mt-1">Blended Inbound/Outbound</p>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 uppercase mb-1">Phone Number (Mo.)</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3 top-2 text-slate-400">$</span>
+                                        <input type="number" step="0.01" id="tel-number-cost" value="1.00" class="pl-7 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 outline-none">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-4">
+                                <h4 class="text-xs font-bold text-slate-400 uppercase border-b border-slate-100 pb-2">Messaging & Add-ons</h4>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 uppercase mb-1">SMS Rate (Segment)</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3 top-2 text-slate-400">$</span>
+                                        <input type="number" step="0.0001" id="tel-sms-rate" value="0.004" class="pl-7 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 outline-none">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-500 uppercase mb-1">WhatsApp Rate (Msg)</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3 top-2 text-slate-400">$</span>
+                                        <input type="number" step="0.0001" id="tel-whatsapp-rate" value="0.005" class="pl-7 w-full border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 outline-none">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-blue-50 px-6 py-4 border-b border-blue-100 flex justify-between items-center">
+                            <h3 class="font-semibold text-blue-900 flex items-center gap-2">
+                                <i class="fa-solid fa-gears"></i> Scaling, Fixed & Upfront Pricing
+                            </h3>
+                            <a href="https://www.gohighlevel.com/pricing" target="_blank" class="text-xs text-blue-600 hover:underline">GHL Costs <i class="fa-solid fa-external-link-alt ml-1"></i></a>
+                        </div>
+                        <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
+                            
+                            <div class="lg:col-span-2">
+                                <label class="block text-xs font-medium text-slate-500 uppercase mb-1">GHL Plan (Fixed Mo.) - Cost We Bear</label>
+                                <select id="ghl-plan" class="w-full border border-slate-300 rounded-lg p-2 outline-none bg-white text-sm">
+                                    <option value="97">Starter ($97)</option>
+                                    <option value="297" selected>Unlimited ($297)</option>
+                                    <option value="497">SaaS Pro ($497)</option>
+                                </select>
+                            </div>
+                            <div class="lg:col-span-2">
+                                <label class="block text-xs font-medium text-emerald-600 font-bold uppercase mb-1">Active Clients</label>
+                                <input type="number" id="num-clients" value="1" min="1" class="w-full border border-emerald-300 bg-emerald-50 rounded-lg p-2 outline-none text-sm font-bold text-emerald-700">
+                            </div>
+                            <div class="lg:col-span-2">
+                                <label class="block text-xs font-medium text-slate-500 uppercase mb-1">Avg. SMS / Client</label>
+                                <input type="number" id="vol-sms" value="0" class="w-full border border-slate-300 rounded-lg p-2 outline-none text-sm">
+                            </div>
+
+                            <div class="lg:col-span-2">
+                                <label class="block text-xs font-medium text-slate-500 uppercase mb-1">Avg. WA / Client</label>
+                                <input type="number" id="vol-whatsapp" value="0" class="w-full border border-slate-300 rounded-lg p-2 outline-none text-sm">
+                            </div>
+
+                            <div class="lg:col-span-6 mt-4 pt-2 border-t border-blue-100">
+                                <h4 class="text-xs font-bold text-slate-400 uppercase mb-2">Customer Recurring Fees (Per Month)</h4>
+                                <div class="grid grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-500 uppercase mb-1">Inbound Recurring Fee</label>
+                                        <div class="relative"><span class="absolute left-3 top-2 text-slate-400">$</span>
+                                            <input type="number" id="fixed-inbound" value="1250" class="pl-7 w-full border border-slate-300 rounded-lg p-2 outline-none text-sm">
+                                        </div>
+                                        <p class="text-[10px] text-slate-400 mt-1">Target: $1000 - $1500</p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-500 uppercase mb-1">Outbound Recurring Fee</label>
+                                        <div class="relative"><span class="absolute left-3 top-2 text-slate-400">$</span>
+                                            <input type="number" id="fixed-outbound" value="2000" class="pl-7 w-full border border-slate-300 rounded-lg p-2 outline-none text-sm">
+                                        </div>
+                                        <p class="text-[10px] text-slate-400 mt-1">Target: $1500 - $2500</p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-500 uppercase mb-1">Combined Recurring Fee</label>
+                                        <div class="relative"><span class="absolute left-3 top-2 text-slate-400">$</span>
+                                            <input type="number" id="fixed-combined" value="3750" class="pl-7 w-full border border-slate-300 rounded-lg p-2 outline-none text-sm">
+                                        </div>
+                                        <p class="text-[10px] text-slate-400 mt-1">Target: $3000 - $4500</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="lg:col-span-6 mt-4 pt-2 border-t border-blue-100">
+                                <h4 class="text-xs font-bold text-slate-400 uppercase mb-2">Customer Upfront Setup/Dev Fees (One-Time)</h4>
+                                <div class="grid grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-500 uppercase mb-1">Upfront Inbound Fee</label>
+                                        <div class="relative"><span class="absolute left-3 top-2 text-slate-400">$</span>
+                                            <input type="number" id="upfront-inbound" value="4000" class="pl-7 w-full border border-slate-300 rounded-lg p-2 outline-none text-sm">
+                                        </div>
+                                        <p class="text-[10px] text-slate-400 mt-1">Target: $3000 - $5000</p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-500 uppercase mb-1">Upfront Outbound Fee</label>
+                                        <div class="relative"><span class="absolute left-3 top-2 text-slate-400">$</span>
+                                            <input type="number" id="upfront-outbound" value="6500" class="pl-7 w-full border border-slate-300 rounded-lg p-2 outline-none text-sm">
+                                        </div>
+                                        <p class="text-[10px] text-slate-400 mt-1">Target: $5000 - $8000</p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-500 uppercase mb-1">Upfront Combined Fee</label>
+                                        <div class="relative"><span class="absolute left-3 top-2 text-slate-400">$</span>
+                                            <input type="number" id="upfront-combined" value="12500" class="pl-7 w-full border border-slate-300 rounded-lg p-2 outline-none text-sm">
+                                        </div>
+                                        <p class="text-[10px] text-slate-400 mt-1">Target: $10k - $15k</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="lg:col-span-1">
+                    <div class="bg-slate-900 text-white rounded-xl shadow-lg p-6 sticky top-24">
+                        <h3 class="text-lg font-bold mb-4 border-b border-slate-700 pb-2">Agency Breakdown</h3>
+                        
+                        <div class="space-y-4 mb-6">
+                            <div>
+                                <label class="block text-xs text-slate-400 uppercase">Avg. Voice Mins / Client</label>
+                                <input type="number" id="est-minutes" value="1000" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white mt-1 focus:ring-1 focus:ring-indigo-500 outline-none font-mono">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs text-emerald-400 uppercase font-bold">Client Markup (%)</label>
+                                <div class="relative">
+                                    <input type="number" id="margin-percent" value="0" class="w-full bg-slate-800 border border-emerald-600/50 rounded p-2 text-white mt-1 focus:ring-1 focus:ring-emerald-500 outline-none pr-8">
+                                    <span class="absolute right-3 top-3.5 text-slate-400 text-sm">%</span>
+                                </div>
+                                <p class="text-[10px] text-slate-400 mt-1">Markup applied to raw usage cost for internal tracking only.</p>
+                            </div>
+                            
+                            <div class="pt-4 border-t border-slate-700 space-y-2">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-slate-300" id="lbl-voice-provider">Retell Total/min</span>
+                                    <span class="font-mono text-indigo-300" id="disp-voice-unit">$0.000</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-slate-300" id="lbl-tele-provider">Telnyx Total/min</span>
+                                    <span class="font-mono text-emerald-300" id="disp-tele-unit">$0.000</span>
+                                </div>
+                                <div class="flex justify-between text-sm group relative cursor-help">
+                                    <span class="text-slate-300 border-b border-dotted border-slate-500">GHL Amortized/min (Cost Borne)</span>
+                                    <span class="font-mono text-blue-300" id="disp-ghl-unit">$0.000</span>
+                                </div>
+                                <div class="flex justify-between text-sm opacity-60">
+                                    <span class="text-slate-300">Messaging/min</span>
+                                    <span class="font-mono text-slate-300" id="disp-msg-unit">$0.000</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-800 rounded-lg p-4">
+                            <p class="text-xs text-slate-400 uppercase mb-1">True Agency Cost/Min</p>
+                            <p class="text-3xl font-bold text-white" id="total-cpm">$0.00</p>
+                            <p class="text-[10px] text-slate-500 mt-2">*Includes fixed costs spread over all clients</p>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-t border-slate-700">
+                             <div class="flex justify-between items-end mb-2">
+                                <span class="text-xs text-slate-400">Total Agency Spend (Monthly)</span>
+                                <span class="text-lg font-bold text-slate-200" id="total-monthly">$0.00</span>
+                            </div>
+                            <div class="flex justify-between items-end mb-4">
+                                <div>
+                                    <p class="text-xs text-emerald-400 uppercase font-bold mb-1">Net Monthly Profit</p>
+                                    <p class="text-[10px] text-slate-400">(Fixed Revenue - Fixed Cost)</p>
+                                </div>
+                                <p class="text-xl font-bold text-emerald-400" id="internal-profit-monthly">$0.00</p>
+                            </div>
+                            <div class="bg-slate-900 border border-slate-700 rounded p-2 text-center">
+                                <p class="text-[10px] text-slate-400 uppercase">Clients to Break Even (Fixed Costs)</p>
+                                <p class="text-lg font-bold text-white" id="break-even-clients">-</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="customer-view" class="hidden fade-in">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-slate-900">AI Voice Solutions Proposal</h2>
+                <p class="text-slate-500 mt-2">Customized pricing for your enterprise-grade voice agents.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden max-w-3xl mx-auto border border-slate-200">
+                <div class="bg-indigo-600 px-8 py-6 text-white flex justify-between items-center">
+                    <div>
+                        <h3 class="text-xl font-bold" id="customer-plan-name-header">Inbound Service Plan</h3>
+                        <p class="text-indigo-100 text-sm opacity-90">Upfront Setup + Fixed Monthly Fee + Raw Usage</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-3xl font-bold" id="customer-total-rate">$0.00</div>
+                        <div class="text-xs font-medium text-indigo-200 uppercase tracking-wider">Usage Rate (Per Minute)</div>
+                    </div>
+                </div>
+
+                <div class="p-8">
+                    
+                    <div class="mb-6 p-4 bg-white rounded-lg border border-slate-200 shadow-sm">
+                        <label class="block text-sm font-semibold text-slate-700 mb-3 border-b pb-2">1. Select Service Tier</label>
+                        <div class="grid grid-cols-3 gap-4 text-center">
+                            <label for="plan-inbound" class="cursor-pointer border-2 rounded-lg p-4 transition-all duration-200 hover:border-indigo-400 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 has-[:checked]:shadow-md">
+                                <input type="radio" name="customer-plan" id="plan-inbound" value="inbound" checked class="hidden">
+                                <i class="fa-solid fa-sign-in-alt text-2xl text-indigo-500 mb-2"></i>
+                                <p class="font-bold text-slate-800 text-sm">Inbound Only</p>
+                                <p class="text-xs text-slate-500 mt-1" id="cust-fixed-inbound">$1,250.00/mo</p>
+                            </label>
+                            <label for="plan-outbound" class="cursor-pointer border-2 rounded-lg p-4 transition-all duration-200 hover:border-indigo-400 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 has-[:checked]:shadow-md">
+                                <input type="radio" name="customer-plan" id="plan-outbound" value="outbound" class="hidden">
+                                <i class="fa-solid fa-sign-out-alt text-2xl text-indigo-500 mb-2"></i>
+                                <p class="font-bold text-slate-800 text-sm">Outbound Only</p>
+                                <p class="text-xs text-slate-500 mt-1" id="cust-fixed-outbound">$2,000.00/mo</p>
+                            </label>
+                            <label for="plan-combined" class="cursor-pointer border-2 rounded-lg p-4 transition-all duration-200 hover:border-indigo-400 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 has-[:checked]:shadow-md">
+                                <input type="radio" name="customer-plan" id="plan-combined" value="combined" class="hidden">
+                                <i class="fa-solid fa-arrows-left-right-to-line text-2xl text-indigo-500 mb-2"></i>
+                                <p class="font-bold text-slate-800 text-sm">Combined I/O</p>
+                                <p class="text-xs text-slate-500 mt-1" id="cust-fixed-combined">$3,750.00/mo</p>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-8 p-4 bg-slate-50 rounded-lg border border-slate-100">
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">2. Estimated Voice Usage (Minutes)</label>
+                        <div class="flex items-center gap-4">
+                            <input type="range" min="100" max="20000" step="100" value="1000" id="customer-slider" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            <div class="w-32">
+                                <input type="number" id="customer-minutes-input" value="1000" class="w-full border border-slate-300 rounded p-1 text-center font-mono text-sm">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <h4 class="text-sm font-bold text-slate-600 uppercase border-b border-slate-200 pb-2">Financial Breakdown</h4>
+
+                        <div class="flex justify-between items-center py-3 border-b border-slate-100 bg-red-50/50 rounded-lg px-2 shadow-sm">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-hammer"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-slate-800" id="customer-upfront-name">Inbound Setup/Dev Fee (One-Time)</p>
+                                    <p class="text-sm text-slate-500">Full Price: <span id="customer-upfront-full">$4,000.00</span></p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-bold text-red-700" id="customer-upfront-deposit-display">$1,000.00</p>
+                                <p class="text-xs text-slate-400">25% Deposit to Start</p>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center py-3 border-b border-slate-100 bg-indigo-50/50 rounded-lg px-2 shadow-sm">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-calendar-check"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-slate-800" id="customer-fixed-name">Inbound Monthly Management Fee</p>
+                                    <p class="text-sm text-slate-500">Platform Management, Support & Custom Analytics/Dashboard</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-bold text-slate-800" id="customer-fixed-fee-display">$1,250.00</p>
+                                <p class="text-xs text-slate-400">Recurring Monthly</p>
+                            </div>
+                        </div>
+
+                        <h4 class="text-sm font-bold text-slate-600 uppercase border-b border-slate-200 pt-4 pb-2">Variable Usage Charges (Paid by Customer at Cost)</h4>
+
+                        <div class="flex justify-between items-center py-3 border-b border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-microchip"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-slate-800">AI Neural Engine & Processing</p>
+                                    <p class="text-sm text-slate-500">LLM Inference & Voice Synthesis (Raw Cost)</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-bold text-slate-800" id="customer-ai-cost">$0.000</p>
+                                <p class="text-xs text-slate-400">per minute</p>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center py-3 border-b border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-green-50 text-green-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-tower-cell"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-slate-800">Carrier Telephony Services</p>
+                                    <p class="text-sm text-slate-500">Voice, SMS, WhatsApp (Raw Cost)</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-bold text-slate-800" id="customer-telephony-cost">$0.000</p>
+                                <p class="text-xs text-slate-400">per minute</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 px-8 py-6 border-t border-slate-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-slate-600 font-medium">Initial Deposit (25% of Setup)</span>
+                        <span class="text-2xl font-bold text-red-700" id="customer-initial-deposit-total">$0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-600 font-medium">Estimated Monthly Total (Recurring)</span>
+                        <span class="text-3xl font-bold text-slate-900" id="customer-monthly-total">$0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center mt-3">
+                        <span class="text-sm text-slate-500 font-medium">Estimated Yearly Total (Recurring)</span>
+                        <span class="text-xl font-bold text-indigo-700" id="customer-yearly-total">$0.00</span>
+                    </div>
+                    <p class="text-xs text-slate-400 text-right mt-1">Monthly Total = Fixed Fee + Usage Costs</p>
+                </div>
+            </div>
+
+            <div class="max-w-3xl mx-auto mt-8">
+                <button onclick="generateProposal()" class="w-full bg-indigo-600 text-white font-semibold py-3 rounded-xl shadow-lg hover:bg-indigo-700 transition duration-150 transform hover:scale-[1.01] flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-file-contract"></i> Generate Comprehensive Proposal
+                </button>
+            </div>
+            
+            <div id="proposal-output" class="hidden mt-8 max-w-3xl mx-auto fade-in">
+                </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 mt-auto py-6">
+        <div class="container mx-auto px-4 text-center text-slate-400 text-sm">
+            &copy; <span id="year"></span> Morphe Labs Costing. All data is for estimation purposes only.
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // --- DOM ELEMENTS ---
+        const toggle = document.getElementById('view-toggle');
+        const internalView = document.getElementById('internal-view');
+        const customerView = document.getElementById('customer-view');
+        const modeLabelInternal = document.getElementById('mode-label-internal');
+        const modeLabelCustomer = document.getElementById('mode-label-customer');
+
+        // Providers
+        const voiceSelect = document.getElementById('voice-provider-select');
+        const teleSelect = document.getElementById('telephony-provider-select');
+        const lblVoiceProvider = document.getElementById('lbl-voice-provider');
+        const lblTeleProvider = document.getElementById('lbl-tele-provider');
+
+        // Fields Sections
+        const retellFields = document.getElementById('retell-fields');
+        const blandFields = document.getElementById('bland-fields');
+        const vapiFields = document.getElementById('vapi-fields');
+
+        // Voice Inputs
+        const retellBase = document.getElementById('retell-base');
+        const retellLLM = document.getElementById('retell-llm');
+        const retellKbCount = document.getElementById('retell-kb-count');
+        const retellKbMins = document.getElementById('retell-kb-mins');
+        const blandRate = document.getElementById('bland-rate');
+        const blandExtras = document.getElementById('bland-extras');
+        const vapiPlatform = document.getElementById('vapi-platform');
+        const vapiStt = document.getElementById('vapi-stt');
+        const vapiLlm = document.getElementById('vapi-llm');
+        const vapiTts = document.getElementById('vapi-tts');
+
+        // Telephony Inputs
+        const telVoiceRate = document.getElementById('tel-voice-rate');
+        const telNumCost = document.getElementById('tel-number-cost');
+        const telSmsRate = document.getElementById('tel-sms-rate');
+        const telWaRate = document.getElementById('tel-whatsapp-rate');
+
+        // General Internal & Scaling
+        const ghlPlan = document.getElementById('ghl-plan');
+        const numClients = document.getElementById('num-clients');
+        const estMinutes = document.getElementById('est-minutes');
+        const marginPercent = document.getElementById('margin-percent');
+        const volSms = document.getElementById('vol-sms');
+        const volWa = document.getElementById('vol-whatsapp');
+        
+        // Internal Pricing (Recurring)
+        const fixedInbound = document.getElementById('fixed-inbound');
+        const fixedOutbound = document.getElementById('fixed-outbound');
+        const fixedCombined = document.getElementById('fixed-combined');
+        
+        // NEW: Internal Pricing (Upfront)
+        const upfrontInbound = document.getElementById('upfront-inbound');
+        const upfrontOutbound = document.getElementById('upfront-outbound');
+        const upfrontCombined = document.getElementById('upfront-combined');
+
+
+        // Outputs
+        const dispVoiceUnit = document.getElementById('disp-voice-unit');
+        const dispTeleUnit = document.getElementById('disp-tele-unit');
+        const dispGhlUnit = document.getElementById('disp-ghl-unit');
+        const dispMsgUnit = document.getElementById('disp-msg-unit');
+        const totalCpm = document.getElementById('total-cpm');
+        const totalMonthly = document.getElementById('total-monthly');
+        const internalProfit = document.getElementById('internal-profit-monthly');
+        const breakEvenClients = document.getElementById('break-even-clients');
+
+        // Customer
+        const customerSlider = document.getElementById('customer-slider');
+        const customerInput = document.getElementById('customer-minutes-input');
+        const custAiCost = document.getElementById('customer-ai-cost');
+        const custTelCost = document.getElementById('customer-telephony-cost');
+        const custTotalRate = document.getElementById('customer-total-rate');
+        const custMonthly = document.getElementById('customer-monthly-total');
+        const custInitialDepositTotal = document.getElementById('customer-initial-deposit-total');
+        
+        // Customer Fixed Pricing Elements
+        const customerPlanInputs = document.querySelectorAll('input[name="customer-plan"]');
+        
+        // Recurring Fee Display
+        const custFixedInbound = document.getElementById('cust-fixed-inbound');
+        const custFixedOutbound = document.getElementById('cust-fixed-outbound');
+        const custFixedCombined = document.getElementById('cust-fixed-combined');
+        const custFixedFeeDisplay = document.getElementById('customer-fixed-fee-display');
+        const custPlanNameHeader = document.getElementById('customer-plan-name-header');
+        const custFixedName = document.getElementById('customer-fixed-name');
+
+        // Upfront Fee Display
+        const custUpfrontFull = document.getElementById('customer-upfront-full');
+        const custUpfrontDepositDisplay = document.getElementById('customer-upfront-deposit-display');
+        const custUpfrontName = document.getElementById('customer-upfront-name');
+        
+        const proposalOutput = document.getElementById('proposal-output');
+
+
+        // --- DEFAULTS ---
+        const TELNYX_RATES = { voice: 0.005, sms: 0.004, wa: 0.005, num: 1.00 };
+        const TWILIO_RATES = { voice: 0.014, sms: 0.0079, wa: 0.005, num: 1.15 };
+
+        // --- FUNCTIONS ---
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: amount % 1 !== 0 ? 2 : 0 
+            }).format(amount);
+        }
+
+        function updateVisibility() {
+            const provider = voiceSelect.value;
+            retellFields.classList.add('hidden');
+            blandFields.classList.add('hidden');
+            vapiFields.classList.add('hidden');
+
+            if (provider === 'retell') {
+                retellFields.classList.remove('hidden');
+                lblVoiceProvider.textContent = 'Retell Total/min';
+            } else if (provider === 'bland') {
+                blandFields.classList.remove('hidden');
+                lblVoiceProvider.textContent = 'Bland Total/min';
+            } else if (provider === 'vapi') {
+                vapiFields.classList.remove('hidden');
+                lblVoiceProvider.textContent = 'Vapi Total/min';
+            }
+        }
+
+        function updateTelephonyDefaults() {
+            const provider = teleSelect.value;
+            lblTeleProvider.textContent = provider === 'telnyx' ? 'Telnyx Total/min' : 'Twilio Total/min';
+            
+            if (provider === 'telnyx') {
+                telVoiceRate.value = TELNYX_RATES.voice;
+                telSmsRate.value = TELNYX_RATES.sms;
+                telWaRate.value = TELNYX_RATES.wa;
+                telNumCost.value = TELNYX_RATES.num;
+            } else {
+                telVoiceRate.value = TWILIO_RATES.voice;
+                telSmsRate.value = TWILIO_RATES.sms;
+                telWaRate.value = TWILIO_RATES.wa;
+                telNumCost.value = TWILIO_RATES.num;
+            }
+            calculate();
+        }
+
+        function calculate() {
+            // Internal Scaling
+            const clients = parseFloat(numClients.value) || 1;
+            const minutesPerClient = parseFloat(estMinutes.value) || 1;
+            const totalAgencyMinutes = minutesPerClient * clients;
+            
+            const margin = parseFloat(marginPercent.value) || 0;
+            const internalMultiplier = 1 + (margin / 100);
+
+            // 0. Fixed Pricing for Customer (Read from Internal)
+            const inboundRecFee = parseFloat(fixedInbound.value) || 0;
+            const outboundRecFee = parseFloat(fixedOutbound.value) || 0;
+            const combinedRecFee = parseFloat(fixedCombined.value) || 0;
+            
+            const inboundUpfrontFee = parseFloat(upfrontInbound.value) || 0;
+            const outboundUpfrontFee = parseFloat(upfrontOutbound.value) || 0;
+            const combinedUpfrontFee = parseFloat(upfrontCombined.value) || 0;
+
+            // Update Customer Plan Labels
+            custFixedInbound.textContent = formatCurrency(inboundRecFee) + '/mo';
+            custFixedOutbound.textContent = formatCurrency(outboundRecFee) + '/mo';
+            custFixedCombined.textContent = formatCurrency(combinedRecFee) + '/mo';
+
+            // 1. Voice Cost Calculation (Unit cost per minute - RAW COST)
+            let voiceUnitCost = 0;
+            let voiceMonthlyExtras = 0; 
+
+            if (voiceSelect.value === 'retell') {
+                const rBase = parseFloat(retellBase.value) || 0;
+                const rLlm = parseFloat(retellLLM.value) || 0;
+                const kbCount = parseFloat(retellKbCount.value) || 0;
+                const kbMins = parseFloat(retellKbMins.value) || 0;
+                
+                const paidKbs = Math.max(0, kbCount - 10);
+                voiceMonthlyExtras += (paidKbs * 8.00); 
+                voiceMonthlyExtras += (kbMins * 0.005);
+                
+                voiceUnitCost = rBase + rLlm; 
+
+            } else if (voiceSelect.value === 'bland') {
+                voiceUnitCost = parseFloat(blandRate.value) || 0;
+                voiceMonthlyExtras += parseFloat(blandExtras.value) || 0;
+
+            } else if (voiceSelect.value === 'vapi') {
+                const vPlat = parseFloat(vapiPlatform.value) || 0;
+                const vStt = parseFloat(vapiStt.value) || 0;
+                const vLlm = parseFloat(vapiLlm.value) || 0;
+                const vTts = parseFloat(vapiTts.value) || 0;
+                voiceUnitCost = vPlat + vStt + vLlm + vTts;
+            }
+
+            // 2. Telephony Cost (RAW COST)
+            const teleUnit = parseFloat(telVoiceRate.value) || 0;
+            const teleFixedPerClient = parseFloat(telNumCost.value) || 0;
+            const teleSms = parseFloat(telSmsRate.value) || 0;
+            const teleWa = parseFloat(telWaRate.value) || 0;
+            
+            const vSms = parseFloat(volSms.value) || 0;
+            const vWa = parseFloat(volWa.value) || 0; 
+
+            // Total Monthly Variable (Messaging) for Agency
+            const messagingMonthlyAgency = ((vSms * teleSms) + (vWa * teleWa)) * clients;
+
+            // 3. Platform (GHL) - Fixed Global
+            const ghl = parseFloat(ghlPlan.value) || 0;
+
+            // 4. Agency Totals (INTERNAL COST)
+            const totalVoiceTeleVariable = (voiceUnitCost + teleUnit) * totalAgencyMinutes;
+            const totalFixedCost = ghl + voiceMonthlyExtras + (teleFixedPerClient * clients);
+            const totalAgencySpend = totalVoiceTeleVariable + messagingMonthlyAgency + totalFixedCost;
+            
+            const amortizedFixedPerMin = totalAgencyMinutes > 0 ? (totalFixedCost + messagingMonthlyAgency) / totalAgencyMinutes : 0;
+            const trueInternalCpm = voiceUnitCost + teleUnit + amortizedFixedPerMin;
+
+            // Update Internal UI
+            dispVoiceUnit.textContent = `$${(voiceUnitCost * internalMultiplier).toFixed(3)}`; // Display unit cost with internal margin
+            dispTeleUnit.textContent = `$${(teleUnit * internalMultiplier).toFixed(3)}`; // Display unit cost with internal margin
+            dispGhlUnit.textContent = `$${(totalAgencyMinutes > 0 ? (ghl/totalAgencyMinutes) : 0).toFixed(3)}`;
+            dispMsgUnit.textContent = `$${(totalAgencyMinutes > 0 ? (messagingMonthlyAgency/totalAgencyMinutes) : 0).toFixed(3)}`;
+            
+            totalCpm.textContent = `$${trueInternalCpm.toFixed(3)}`;
+            totalMonthly.textContent = formatCurrency(totalAgencySpend);
+
+            // 5. Profit Logic (Recurring Revenue - All Fixed Costs)
+            const avgFixedFeeRevenue = (inboundRecFee + outboundRecFee + combinedRecFee) / 3;
+
+            // GHL is deducted from recurring charge (profit)
+            const netFixedProfitPerClient = avgFixedFeeRevenue - (ghl / clients) - teleFixedPerClient - (voiceMonthlyExtras / clients);
+            
+            // Total Net Monthly Profit (Assuming usage is passed through, so usage profit is just the markup)
+            // Since the user said customer pays raw cost, the usage profit is 0. 
+            // Profit comes entirely from fixed/recurring fee.
+            const totalAgencyProfit = netFixedProfitPerClient * clients;
+
+
+            internalProfit.textContent = formatCurrency(totalAgencyProfit);
+            internalProfit.className = totalAgencyProfit >= 0 ? "text-xl font-bold text-emerald-400" : "text-xl font-bold text-red-400";
+
+            // 6. Break Even Calculation (Total Global Fixed Costs / Net Fixed Profit Per Client)
+            const clientsNeeded = ghl / netFixedProfitPerClient; // Break even based on covering GHL
+
+            if (netFixedProfitPerClient > 0) {
+                breakEvenClients.textContent = Math.ceil(clientsNeeded);
+                breakEvenClients.className = "text-lg font-bold text-white";
+            } else {
+                breakEvenClients.textContent = "N/A (Loss per Client)";
+                breakEvenClients.className = "text-lg font-bold text-red-400";
+            }
+
+            // 7. Update Customer UI (Single Client View)
+            const custMin = parseFloat(customerInput.value) || minutesPerClient; 
+            const publicVoiceRate = voiceUnitCost; // Raw Cost
+            const publicTeleRate = teleUnit; // Raw Cost
+            const publicTotalRate = publicVoiceRate + publicTeleRate;
+            
+            custAiCost.textContent = `$${publicVoiceRate.toFixed(3)}`;
+            custTelCost.textContent = `$${publicTeleRate.toFixed(3)}`;
+            custTotalRate.textContent = `$${publicTotalRate.toFixed(3)}`;
+            
+            let customerPlanType = document.querySelector('input[name="customer-plan"]:checked').value;
+            let fixedMonthlyFee = 0;
+            let upfrontFee = 0;
+            let planName = "";
+
+            if (customerPlanType === 'inbound') {
+                fixedMonthlyFee = inboundRecFee;
+                upfrontFee = inboundUpfrontFee;
+                planName = "Inbound Service Plan";
+            } else if (customerPlanType === 'outbound') {
+                fixedMonthlyFee = outboundRecFee;
+                upfrontFee = outboundUpfrontFee;
+                planName = "Outbound Service Plan";
+            } else if (customerPlanType === 'combined') {
+                fixedMonthlyFee = combinedRecFee;
+                upfrontFee = combinedUpfrontFee;
+                planName = "Combined I/O Service Plan";
+            }
+            
+            // Calculate Deposit
+            const initialDeposit = upfrontFee * 0.25;
+            
+            // Update Customer UI Display
+            custPlanNameHeader.textContent = planName;
+            custFixedName.textContent = planName.replace("Service Plan", "Monthly Management Fee");
+            custFixedFeeDisplay.textContent = formatCurrency(fixedMonthlyFee);
+            
+            custUpfrontName.textContent = planName.replace("Service Plan", "Setup/Dev Fee (One-Time)");
+            custUpfrontFull.textContent = formatCurrency(upfrontFee);
+            custUpfrontDepositDisplay.textContent = formatCurrency(initialDeposit);
+            custInitialDepositTotal.textContent = formatCurrency(initialDeposit);
+
+
+            const custMonthlySpendVariable = publicTotalRate * custMin;
+            const custMonthlySpendTotal = custMonthlySpendVariable + fixedMonthlyFee;
+            custMonthly.textContent = formatCurrency(custMonthlySpendTotal);
+            
+            // NEW: Yearly Calculation for main customer view
+            document.getElementById('customer-yearly-total').textContent = formatCurrency(custMonthlySpendTotal * 12);
+            
+            // Hide the proposal output if inputs change
+            proposalOutput.classList.add('hidden');
+        }
+        
+        // --- PROPOSAL GENERATION FUNCTION ---
+        function generateProposal() {
+            const custMin = parseFloat(customerInput.value) || 0;
+            const totalUsageRate = parseFloat(custTotalRate.textContent.replace('$', '')) || 0;
+            const fixedFee = parseFloat(custFixedFeeDisplay.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const upfrontFee = parseFloat(custUpfrontFull.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const deposit = parseFloat(custInitialDepositTotal.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const monthlyTotal = parseFloat(custMonthly.textContent.replace('$', '').replace(/,/g, '')) || 0;
+            const planType = custPlanNameHeader.textContent;
+            
+            const variableCostProjection = totalUsageRate * custMin;
+            
+            const proposalHtml = `
+                <div class="bg-white rounded-xl shadow-2xl p-8 border-4 border-indigo-600/30">
+                    <div class="flex items-center justify-between border-b-2 pb-4 mb-6">
+                        <h2 class="text-3xl font-extrabold text-slate-900">Proposal for Enterprise AI Voice</h2>
+                        <div class="text-right">
+                             <p class="text-sm font-semibold text-slate-600">Generated by</p>
+                             <p class="text-xl font-bold text-indigo-600">Morphe Labs</p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-indigo-700 mb-4">${planType}</h3>
+                    <p class="text-slate-600 mb-6">This customized proposal outlines the financial structure for your new Morphe Labs AI Voice Agent implementation.</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="p-4 bg-red-50 rounded-lg border border-red-300">
+                            <p class="text-sm font-semibold text-red-700 uppercase">Initial Payment Required (25% Deposit)</p>
+                            <p class="text-4xl font-extrabold text-red-900 mt-1">${formatCurrency(deposit)}</p>
+                            <p class="text-sm text-red-600 mt-2">Total One-Time Setup/Dev Fee: <strong>${formatCurrency(upfrontFee)}</strong></p>
+                        </div>
+                        <div class="p-4 bg-indigo-50 rounded-lg border border-indigo-300">
+                            <p class="text-sm font-semibold text-indigo-700 uppercase">Estimated Monthly Total</p>
+                            <p class="text-4xl font-extrabold text-indigo-900 mt-1">${formatCurrency(monthlyTotal)}</p>
+                            <p class="text-sm text-indigo-600 mt-2">Based on ${custMin.toLocaleString()} estimated minutes.</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <h4 class="text-xl font-semibold text-slate-800 border-b pb-2 mb-3">Recurring Monthly Costs Breakdown</h4>
+                        <ul class="space-y-3">
+                            <li class="flex justify-between items-center text-slate-700">
+                                <span><i class="fa-solid fa-chart-line w-5 text-indigo-500 mr-2"></i> Fixed Management, Support & Analytics/Dashboard</span>
+                                <span class="font-bold text-lg">${formatCurrency(fixedFee)}</span>
+                            </li>
+                            <li class="flex justify-between items-center text-slate-700">
+                                <span><i class="fa-solid fa-gauge-simple-high w-5 text-green-500 mr-2"></i> Estimated Usage Charges (${custMin.toLocaleString()} Mins @ ${formatCurrency(totalUsageRate)}/min)</span>
+                                <span class="font-bold text-lg">${formatCurrency(variableCostProjection)}</span>
+                            </li>
+                            <li class="flex justify-between items-center text-slate-900 border-t border-slate-300 pt-3 mt-3">
+                                <span class="text-xl font-bold">Estimated Monthly Total</span>
+                                <span class="text-2xl font-extrabold text-indigo-800">${formatCurrency(monthlyTotal)}</span>
+                            </li>
+                            <li class="flex justify-between items-center text-slate-900 pt-3">
+                                <span class="text-xl font-bold text-red-700">Estimated Yearly Total</span>
+                                <span class="text-2xl font-extrabold text-red-800">${formatCurrency(monthlyTotal * 12)}</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-xl font-semibold text-slate-800 border-b pb-2 mb-3">Pricing Guarantee</h4>
+                        <p class="text-sm text-slate-700">
+                            The Per-Minute Usage Rate (${formatCurrency(totalUsageRate)}/min) is the **raw cost** from our AI Voice Provider and Telephony Carrier, ensuring you only pay for what you use without hidden markups. The Monthly Management Fee covers continuous platform maintenance, support, and access to your custom Analytics and Dashboard solution.
+                        </p>
+                    </div>
+                </div>
+            `;
+            
+            proposalOutput.innerHTML = proposalHtml;
+            proposalOutput.classList.remove('hidden');
+            proposalOutput.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+
+        // --- LISTENERS ---
+        voiceSelect.addEventListener('change', () => { updateVisibility(); calculate(); });
+        teleSelect.addEventListener('change', () => { updateTelephonyDefaults(); }); 
+
+        toggle.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                internalView.classList.add('hidden');
+                customerView.classList.remove('hidden');
+                modeLabelInternal.classList.replace('text-white', 'text-slate-400');
+                modeLabelCustomer.classList.replace('text-slate-400', 'text-white');
+                // Sync
+                customerInput.value = estMinutes.value;
+                customerSlider.value = estMinutes.value;
+            } else {
+                customerView.classList.add('hidden');
+                internalView.classList.remove('hidden');
+                modeLabelCustomer.classList.replace('text-white', 'text-slate-400');
+                modeLabelInternal.classList.replace('text-slate-400', 'text-white');
+                // Sync
+                estMinutes.value = customerInput.value;
+            }
+            // Hide proposal when switching views
+            proposalOutput.classList.add('hidden');
+            calculate();
+        });
+
+        customerSlider.addEventListener('input', (e) => { customerInput.value = e.target.value; estMinutes.value = e.target.value; calculate(); });
+        customerInput.addEventListener('input', (e) => { customerSlider.value = e.target.value; estMinutes.value = e.target.value; calculate(); });
+
+        customerPlanInputs.forEach(input => {
+            input.addEventListener('change', calculate);
+        });
+
+        // Bind all inputs
+        document.querySelectorAll('input, select').forEach(el => {
+            if(el.id !== 'view-toggle' && el.id !== 'voice-provider-select' && el.id !== 'telephony-provider-select' && !el.name.startsWith('customer-plan')) {
+                el.addEventListener('input', calculate);
+            }
+        });
+
+        // Init
+        updateVisibility();
+        calculate();
+
+    </script>
+</body>
+</html>
